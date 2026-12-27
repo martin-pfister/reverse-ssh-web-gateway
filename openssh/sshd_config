@@ -10,8 +10,8 @@ PasswordAuthentication yes
 PermitEmptyPasswords yes
 
 AllowStreamLocalForwarding yes
-AllowTcpForwarding yes
-PermitOpen none  # Do not allow any TCP ports => only unix sockets
+AllowTcpForwarding no  # Only Unix-socket forwarding is needed
+PermitOpen none
 
 AllowAgentForwarding no
 GatewayPorts no

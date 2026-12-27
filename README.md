@@ -9,10 +9,10 @@ On the gateway, OpenSSH creates a Unix socket for each reverse tunnel. Caddy ter
 Use an internet-reachable host with Docker and Docker Compose. Point a DNS hostname at it and allow inbound TCP traffic on ports 80, 443, and the SSH tunnel port you configure.
 
 ```sh
-cp config.env.example config.env
+(umask 077; cp .env.example .env)
 ```
 
-Edit `config.env` before starting the gateway:
+Edit `.env` before starting the gateway:
 
 | Setting | Value |
 | --- | --- |
@@ -21,7 +21,11 @@ Edit `config.env` before starting the gateway:
 | `CLOUDSERVER_SSH_USERNAME` | A long, randomly generated username |
 | `CLOUDSERVER_ADMIN_PASSWORD` | A password for the tunnel status page |
 
-The tunnel account accepts an empty password, so keep its random username secret. Keep `config.env` out of version control; the tracked `.env` symlink lets Docker Compose read it automatically.
+The tunnel account accepts an empty password, so keep its random username secret. Docker Compose reads `.env` automatically. This local file is excluded from Git and Docker build contexts.
+
+For existing deployments using `config.env`, remove the old `.env` symlink
+(if it still exists), then move `config.env` to `.env` and run `chmod 600 .env`.
+Preserve your existing values rather than copying the example over them.
 
 ```sh
 docker compose up -d --build

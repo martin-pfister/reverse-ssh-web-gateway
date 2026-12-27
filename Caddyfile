@@ -1,0 +1,17 @@
+{$CLOUDSERVER_HOSTNAME}, :80 {
+	redir /list-tunnels /list-tunnels/
+	reverse_proxy /list-tunnels/* adminwebapp:8000
+	reverse_proxy unix//t/{http.request.uri.path.0}.sock
+	handle_errors 502 {
+		respond "Not running"
+	}
+}
+#*.{$CLOUDSERVER_HOSTNAME} {
+#	tls {
+#		dns cloudflare CLOUDFLARE_API_KEY
+#	}
+#	reverse_proxy unix//t/{http.request.host.labels.2}.sock
+#	handle_errors 502 {
+#		respond "Not running"
+#	}
+#}

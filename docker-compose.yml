@@ -1,0 +1,47 @@
+services:
+  caddy:
+    # To automatically obtain wildcard certificates, we need caddy with an additional dns module.
+    # Therefore, we use our own Dockerfile instead of
+    # image: docker.io/library/caddy:2
+    build:
+      dockerfile: caddy-with-dns-module.Dockerfile
+      context: .
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      - tunnels:/t
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      - CLOUDSERVER_HOSTNAME=${CLOUDSERVER_HOSTNAME}
+  openssh:
+    build:
+      dockerfile: openssh.Dockerfile
+      context: .
+    restart: unless-stopped
+    ports:
+      - "${CLOUDSERVER_SSH_PORT}:22"
+    volumes:
+      - ssh_keys:/etc/ssh/ssh_keys
+      - tunnels:/t
+    environment:
+      - CLOUDSERVER_SSH_USERNAME=${CLOUDSERVER_SSH_USERNAME}
+  adminwebapp:
+    build:
+      dockerfile: adminwebapp.Dockerfile
+      context: .
+    restart: unless-stopped
+    volumes:
+      - tunnels:/t
+    environment:
+      - CLOUDSERVER_ADMIN_PASSWORD=${CLOUDSERVER_ADMIN_PASSWORD}
+
+volumes:
+  caddy_data:
+  caddy_config:
+  tunnels:
+  ssh_keys:

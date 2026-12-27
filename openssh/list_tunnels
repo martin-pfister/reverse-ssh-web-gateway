@@ -1,0 +1,2 @@
+#!/bin/sh
+netstat -xl | awk '/\/t\// {print $NF}' | sort

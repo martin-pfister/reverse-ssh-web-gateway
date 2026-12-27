@@ -1,4 +1,4 @@
-{$CLOUDSERVER_HOSTNAME}, :80 {
+{$CLOUDSERVER_HOSTNAME} {
 	redir /list-tunnels /list-tunnels/
 	reverse_proxy /list-tunnels/* adminwebapp:8000
 	reverse_proxy unix//t/{http.request.uri.path.0}.sock

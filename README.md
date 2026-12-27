@@ -31,6 +31,22 @@ Preserve your existing values rather than copying the example over them.
 docker compose up -d --build
 ```
 
+## Reload Caddy configuration
+
+Edit `caddy/Caddyfile`, then validate and reload it without restarting the container:
+
+```sh
+docker compose exec -w /etc/caddy caddy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile &&
+docker compose exec -w /etc/caddy caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+```
+
+The entire `caddy/` directory is mounted read-only, so edits that replace the
+file atomically are visible inside the container. When upgrading from the old
+single-file mount, run `docker compose up -d --build` once to recreate the
+container with the new mount. Preserve any customizations in `caddy/Caddyfile`.
+Changes to `.env` require recreating the affected containers; a Caddy reload
+does not update their environment.
+
 ## Publish a service
 
 On the host running your web service, start the SSH tunnel. This example forwards requests to an HTTP service listening on `127.0.0.1:8000` on that host:

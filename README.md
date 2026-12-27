@@ -66,6 +66,30 @@ The gateway does not authenticate requests to published services. Configure auth
 
 Visit `https://gateway.example.com/list-tunnels/` and enter the admin password, or run `./list_tunnels` on the gateway.
 
+Choose a unique, long admin password in `.env`; the admin app refuses to start
+with a missing, blank, or shipped example password. For example, generate one
+with `openssl rand -hex 24`.
+
+The web login requires HTTPS and uses Flask's signed session cookie, with
+`Secure`, `HttpOnly`, and `SameSite=Strict`. The password is submitted only at
+login, never embedded in the status page or its refresh requests. Login forms
+include CSRF protection, and admin responses are marked `Cache-Control: no-store`.
+
+The cookie has no explicit browser expiry, but Flask enforces its default
+maximum session age of 31 days. Refreshing the status page does not extend it.
+Browsers may preserve session cookies across restarts. Clear the site's cookies
+to end your browser session; restarting the admin container invalidates all
+sessions because its signing key is generated at startup.
+
+Login submissions are limited to 10 per rolling minute across all clients.
+Excess submissions receive HTTP 429 with `Retry-After`; page views and
+authenticated refreshes are unaffected. Someone repeatedly submitting login
+requests could temporarily prevent new logins. This in-memory limit resets
+on restart and assumes the single-process Waitress deployment supplied here.
+
+The admin page still shares a browser origin with the published apps; session
+cookies do not isolate it from malicious scripts served by those apps.
+
 ## Upstream
 
 This repository was split out from the [`cloudserver/` directory of One Click HPC Access](https://gitlab.tuwien.ac.at/vsc-public/one-click-hpc-access/-/tree/0552b14254222ff142221f64c4e5be13e17cea2a/cloudserver), developed for VSC and EuroCC Austria training courses. The original project also contains the cluster-side scripts used to launch JupyterLab and open tunnels for those courses.

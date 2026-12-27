@@ -13,7 +13,7 @@ services:
       - "443:443/udp"
     volumes:
       - ./caddy:/etc/caddy:ro
-      - tunnels:/t
+      - tunnels:/t:ro
       - caddy_data:/data
       - caddy_config:/config
     environment:
@@ -35,8 +35,15 @@ services:
       dockerfile: adminwebapp.Dockerfile
       context: .
     restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
     volumes:
-      - tunnels:/t
+      - tunnels:/t:ro
     environment:
       - CLOUDSERVER_ADMIN_PASSWORD=${CLOUDSERVER_ADMIN_PASSWORD}
 

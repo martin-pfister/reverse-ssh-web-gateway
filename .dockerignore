@@ -1,5 +1,6 @@
 .git
 .env
 config.env
+.gateway-env-*
 **/__pycache__
 **/*.py[cod]

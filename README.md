@@ -8,11 +8,28 @@ On the gateway, OpenSSH creates a Unix socket for each reverse tunnel. Caddy ter
 
 Use an internet-reachable host with Docker and Docker Compose. Point a DNS hostname at it and allow inbound TCP traffic on ports 80, 443, and the SSH tunnel port you configure.
 
+Run the interactive setup script with Python 3.6 or newer (no extra Python
+packages needed). On a minimal Debian installation, install Python first with
+`sudo apt install python3`.
+
 ```sh
-(umask 077; cp .env.example .env)
+./setup.py
 ```
 
-Edit `.env` before starting the gateway:
+Setup asks for the hostname and SSH port (default `2000`), and offers to
+generate a random SSH username and admin password. It writes `.env` atomically
+with owner-only permissions (`600`) and prints the resulting configuration,
+including credentials, for use by your tunnel clients and admin login.
+The output contains secrets, so avoid sharing it or saving it to public logs.
+
+You can run setup again: Enter keeps existing values, and replacing either
+credential defaults to **no**. Comments and unrelated settings are preserved.
+Unchanged runs also print the current configuration. If you rotate the SSH
+username, update your tunnel clients too. Setup never
+executes `.env` or starts/restarts containers.
+
+Alternatively, create the configuration manually with
+`(umask 077; cp .env.example .env)` and edit these settings:
 
 | Setting | Value |
 | --- | --- |
@@ -28,8 +45,14 @@ For existing deployments using `config.env`, remove the old `.env` symlink
 Preserve your existing values rather than copying the example over them.
 
 ```sh
-docker compose up -d --build
+docker compose build --pull --no-cache
+docker compose up -d
 ```
+
+These are also the commands setup prints after configuration changes. They
+refresh base images and rebuild installation steps to obtain current software.
+Recreating containers can interrupt tunnels; restarting the admin app invalidates
+its login sessions. For configuration-only changes, `docker compose up -d` is enough.
 
 ## Reload Caddy configuration
 

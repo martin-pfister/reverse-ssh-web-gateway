@@ -10,7 +10,10 @@ PasswordAuthentication yes
 PermitEmptyPasswords yes
 
 AllowStreamLocalForwarding yes
-AllowTcpForwarding no  # Only Unix-socket forwarding is needed
+# OpenSSH's shared permission checks require this for remote Unix sockets.
+# PermitListen/PermitOpen still prohibit gateway-side TCP listeners/destinations.
+AllowTcpForwarding remote
+PermitListen none
 PermitOpen none
 
 AllowAgentForwarding no
